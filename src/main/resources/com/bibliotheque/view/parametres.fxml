@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.GridPane?>
+
+<GridPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+          fx:controller="com.bibliotheque.controller.ParametresController"
+          hgap="12" vgap="12">
+    <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+    <Label text="Durée d'emprunt (jours)" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+    <TextField fx:id="champDuree" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+    <Label text="Nombre max d'emprunts par adhérent" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+    <TextField fx:id="champMax" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+    <Label text="Sauvegardes conservées" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+    <TextField fx:id="champBackups" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+    <Button text="Enregistrer" onAction="#enregistrer"
+            GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+</GridPane>
