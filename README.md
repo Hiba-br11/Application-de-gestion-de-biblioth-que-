@@ -160,42 +160,10 @@ int max = AppConfig.getMaxEmprunts();
 | Haithem | Développeur | Import / Export CSV |
 | Hanen | Développeuse | Sauvegarde, restauration et rapports |
 
-## Conventions de contribution
 
-### Fichiers et nommage
 
-- Chacun ne modifie que **les fichiers de son module**. `pom.xml`, `Main`, `MainController`, `Logger`, `AppConfig` et `.gitignore` appartiennent à la cheffe de projet : toute demande de modification ou de dépendance passe par elle.
-- Écrans FXML dans `src/main/resources/com/bibliotheque/view/` : `livres.fxml`, `adherents.fxml`, `emprunts.fxml`, `importexport.fxml`, `rapports.fxml`, `sauvegarde.fxml`, `parametres.fxml`.
-- Classes : `NomDAO`, `NomService`, `NomController`. Code en français, 4 espaces d'indentation, imports explicites (pas de `import java.util.*`).
-- Les erreurs métier héritent de `BibliothequeException`.
-- Ne jamais modifier ni supprimer une méthode publique utilisée par un autre module ; en ajouter une nouvelle est possible, à condition de l'annoncer à l'équipe.
 
-### Workflow Git
 
-1. Une branche par module : `feature/livres`, `feature/adherents`, `feature/emprunts`, `feature/import-export`, `feature/sauvegarde-rapports`.
-2. **Jamais de commit direct sur `main`.**
-3. Chaque jour, avant de coder :
-   ```bash
-   git checkout main
-   git pull origin main
-   git checkout feature/<votre-module>
-   git merge main
-   ```
-4. Commits petits et fréquents, message de la forme `[module] description`, par exemple `[livres] ajout de LivreDAO`.
-5. Fusion dans `main` par **Pull Request**, relue par la cheffe de projet.
-6. En cas de conflit : ne pas écraser le travail d'un collègue, résoudre ensemble.
 
-## Plan de travail
 
-1. Squelette du projet, Git, `Logger`, `AppConfig`
-2. Modèles, DAO et services (Livres, Adhérents, CSV)
-3. Service Emprunts
-4. Sauvegarde et rapports
-5. Écrans JavaFX
-6. Intégration, tests et recette finale
-7. Documentation et soutenance
 
-## Documents du projet
-
-- Cahier des charges (voir le document partagé de l'équipe)
-- Rapport de projet et manuel d'utilisation (à venir)
