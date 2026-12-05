@@ -112,4 +112,25 @@ public class BackupService {
             throw new BibliothequeException("Impossible de restaurer la sauvegarde", e);
         }
     }
+    /** La sauvegarde la plus récente, ou vide s'il n'y en a aucune. */
+    public Optional<Path> derniereSauvegarde() throws BibliothequeException {
+        List<Path> liste = listerSauvegardes(); // triée du plus récent au plus ancien
+        return liste.isEmpty() ? Optional.empty() : Optional.of(liste.get(0));
+    }
+
+    /** Vrai si les 3 fichiers de données existent et ne sont pas vides. */
+    public boolean donneesPresentes() {
+        for (String nom : new String[] {"livres.csv", "adherents.csv", "emprunts.csv"}) {
+            Path f = dataDir.resolve(nom);
+            try {
+                if (!Files.exists(f) || Files.size(f) == 0) {
+                    return false;
+                }
+            } catch (IOException e) {
+                Logger.erreur("Vérification impossible : " + nom, e);
+                return false;
+            }
+        }
+        return true;
+    }
     }

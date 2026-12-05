@@ -71,4 +71,37 @@ class BackupServiceTest {
         assertThrows(BibliothequeException.class,
                 () -> service.restaurer(temp.resolve("absent.zip")));
     }
+    @Test
+    void donneesPresentes_faux_siFichiersManquants() {
+        // init() ne crée que livres.csv et adherents.csv : emprunts.csv manque
+        assertFalse(service.donneesPresentes());
+    }
+
+    @Test
+    void donneesPresentes_vrai_siLesTroisFichiersExistent() throws Exception {
+        Files.writeString(data.resolve("emprunts.csv"), "id;isbnLivre\n");
+        assertTrue(service.donneesPresentes());
+    }
+
+    @Test
+    void donneesPresentes_faux_siFichierVide() throws Exception {
+        Files.writeString(data.resolve("emprunts.csv"), "id;isbnLivre\n");
+        Files.writeString(data.resolve("livres.csv"), "");
+        assertFalse(service.donneesPresentes());
+    }
+
+    @Test
+    void derniereSauvegarde_renvoieLaPlusRecente() throws Exception {
+        Files.createDirectories(backups);
+        Files.createFile(backups.resolve("backup_2026-01-01_10-00-00.zip"));
+        Files.createFile(backups.resolve("backup_2026-01-03_10-00-00.zip"));
+
+        assertEquals("backup_2026-01-03_10-00-00.zip",
+                service.derniereSauvegarde().get().getFileName().toString());
+    }
+
+    @Test
+    void derniereSauvegarde_vide_siAucuneSauvegarde() throws Exception {
+        assertTrue(service.derniereSauvegarde().isEmpty());
+    }
 }
