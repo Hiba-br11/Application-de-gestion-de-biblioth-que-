@@ -16,6 +16,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.TextArea;
 
+/** Contrôleur de l'écran des rapports (rapports.fxml) : aperçu et génération de fichiers. */
 public class RapportsController {
 
     private static final String[] NOMS = {

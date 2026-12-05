@@ -12,6 +12,7 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 
+/** Contrôleur de l'écran de sauvegarde et de restauration (sauvegarde.fxml). */
 public class SauvegardeController {
 
     @FXML private ListView<Path> listeSauvegardes;

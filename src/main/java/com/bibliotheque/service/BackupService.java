@@ -14,7 +14,7 @@ import com.bibliotheque.exception.BibliothequeException;
 import com.bibliotheque.util.AppConfig;
 import com.bibliotheque.util.Logger;
 
-
+/** Sauvegarde, restauration et nettoyage des fichiers de data/ (module 5.6). */
 public class BackupService {
 
     private final Path dataDir;
