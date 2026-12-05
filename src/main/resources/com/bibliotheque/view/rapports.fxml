@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.bibliotheque.controller.RapportsController"
+      spacing="12">
+    <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+    <HBox spacing="12">
+        <Label text="Rapport :"/>
+        <ComboBox fx:id="choixRapport" prefWidth="220"/>
+        <Button text="Afficher" onAction="#afficher"/>
+        <Button text="Générer le fichier" onAction="#genererFichier"/>
+    </HBox>
+    <TextArea fx:id="apercu" editable="false" prefHeight="400"
+              style="-fx-font-family: monospace;"/>
+</VBox>
