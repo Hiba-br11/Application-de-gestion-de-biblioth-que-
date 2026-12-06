@@ -2,6 +2,7 @@ package com.bibliotheque.service;
 
 import com.bibliotheque.dao.AdherentDAO;
 import com.bibliotheque.exception.AdherentException;
+import com.bibliotheque.exception.BibliothequeException;
 import com.bibliotheque.model.Adherent;
 import com.bibliotheque.util.AppConfig;
 import com.bibliotheque.util.Logger;
@@ -15,11 +16,15 @@ import java.util.Optional;
 /**
  * Service contenant les règles métier du module Adhérents.
  */
-public class AdherentService implements IAdherentService{
+public class AdherentService implements IAdherentService {
 
     private final AdherentDAO dao;
     private final EmpruntVerifier empruntVerifier;
     private final Integer maxEmpruntsTest; // null => utilise AppConfig.getMaxEmprunts()
+
+    public AdherentService() throws AdherentException {
+        this(new AdherentDAO());
+    }
 
     public AdherentService(AdherentDAO dao) {
         this(dao, EmpruntVerifier.permissif(), null);
@@ -38,11 +43,13 @@ public class AdherentService implements IAdherentService{
         this.maxEmpruntsTest = maxEmpruntsTest;
     }
 
+    @Override
     public Optional<Adherent> trouverParNumero(String numero) throws AdherentException {
         if (vide(numero)) return Optional.empty();
         return dao.findByNumero(numero.trim());
     }
 
+    @Override
     public List<Adherent> listerTous() throws AdherentException {
         return dao.findAll();
     }
@@ -73,8 +80,12 @@ public class AdherentService implements IAdherentService{
         if (dao.findByNumero(num).isEmpty()) {
             throw new AdherentException("Adhérent introuvable.");
         }
-        if (empruntVerifier.aDesEmpruntsEnCours(num)) {
-            throw new AdherentException("Suppression impossible : cet adhérent a des emprunts en cours.");
+        try {
+            if (empruntVerifier.aDesEmpruntsEnCours(num)) {
+                throw new AdherentException("Suppression impossible : cet adhérent a des emprunts en cours.");
+            }
+        } catch (BibliothequeException e) {
+            throw new AdherentException("Impossible de vérifier les emprunts en cours.", e);
         }
         dao.supprimer(num);
         Logger.info("Adhérent supprimé : " + num);
@@ -94,29 +105,44 @@ public class AdherentService implements IAdherentService{
                 .toList();
     }
 
-    /** Vérification appelée par le module Emprunts avant de créer un emprunt. */
     public void verifierDroitEmprunt(String numero) throws AdherentException {
         Adherent adherent = trouverParNumero(numero)
                 .orElseThrow(() -> new AdherentException("Adhérent introuvable."));
-        if (empruntVerifier.aUnRetard(adherent.getNumero())) {
-            throw new AdherentException("Emprunt refusé : l'adhérent a un retard.");
+        try {
+            if (empruntVerifier.aUnRetard(adherent.getNumero())) {
+                throw new AdherentException("Emprunt refusé : l'adhérent a un retard.");
+            }
+            int max = maxEmpruntsTest != null ? maxEmpruntsTest : AppConfig.getMaxEmprunts();
+            if (empruntVerifier.nombreEmpruntsEnCours(adherent.getNumero()) >= max) {
+                throw new AdherentException("Emprunt refusé : limite de " + max + " emprunts atteinte.");
+            }
+        } catch (BibliothequeException e) {
+            throw new AdherentException("Impossible de vérifier le droit d'emprunt.", e);
         }
-        int max = maxEmpruntsTest != null ? maxEmpruntsTest : AppConfig.getMaxEmprunts();
-        if (empruntVerifier.nombreEmpruntsEnCours(adherent.getNumero()) >= max) {
-            throw new AdherentException("Emprunt refusé : limite de " + max + " emprunts atteinte.");
+    }
+
+    public int getNombreEmpruntsEnCours(String numero) throws AdherentException {
+        try {
+            return empruntVerifier.nombreEmpruntsEnCours(numero);
+        } catch (BibliothequeException e) {
+            throw new AdherentException("Impossible de lire le nombre d'emprunts en cours.", e);
         }
     }
 
-    public int getNombreEmpruntsEnCours(String numero) {
-        return empruntVerifier.nombreEmpruntsEnCours(numero);
+    public boolean aUnRetard(String numero) throws AdherentException {
+        try {
+            return empruntVerifier.aUnRetard(numero);
+        } catch (BibliothequeException e) {
+            throw new AdherentException("Impossible de vérifier les retards.", e);
+        }
     }
 
-    public boolean aUnRetard(String numero) {
-        return empruntVerifier.aUnRetard(numero);
-    }
-
-    public List<String> getHistoriqueEmprunts(String numero) {
-        return empruntVerifier.listerHistorique(numero);
+    public List<String> getHistoriqueEmprunts(String numero) throws AdherentException {
+        try {
+            return empruntVerifier.listerHistorique(numero);
+        } catch (BibliothequeException e) {
+            throw new AdherentException("Impossible de charger l'historique des emprunts.", e);
+        }
     }
 
     private Adherent validerEtNormaliser(Adherent a) throws AdherentException {

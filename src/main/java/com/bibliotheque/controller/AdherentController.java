@@ -1,9 +1,15 @@
 package com.bibliotheque.controller;
 
 import com.bibliotheque.dao.AdherentDAO;
+import com.bibliotheque.dao.EmpruntDAO;
 import com.bibliotheque.exception.AdherentException;
+import com.bibliotheque.exception.BibliothequeException;
 import com.bibliotheque.model.Adherent;
 import com.bibliotheque.service.AdherentService;
+import com.bibliotheque.service.EmpruntService;
+import com.bibliotheque.service.EmpruntVerifier;
+import com.bibliotheque.service.IAdherentService;
+import com.bibliotheque.service.LivreService;
 import com.bibliotheque.util.Logger;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -43,7 +49,7 @@ public class AdherentController {
 
         if (service == null) {
             try {
-                service = new AdherentService(new AdherentDAO());
+                service = creerServiceParDefaut();
             } catch (AdherentException e) {
                 Logger.erreur("Initialisation de l'écran Adhérents", e);
                 afficherErreur(e.getMessage());
@@ -57,6 +63,49 @@ public class AdherentController {
         if (service != null) {
             actualiser();
         }
+    }
+
+    private AdherentService creerServiceParDefaut() throws AdherentException {
+        AdherentDAO adherentDAO = new AdherentDAO();
+        IAdherentService adherentPourEmprunt = new AdherentService(adherentDAO);
+        EmpruntService empruntService = new EmpruntService(
+                new EmpruntDAO(),
+                new LivreService(),
+                adherentPourEmprunt
+        );
+
+        EmpruntVerifier verifier = new EmpruntVerifier() {
+            @Override
+            public boolean aDesEmpruntsEnCours(String numeroAdherent) throws BibliothequeException {
+                return empruntService.listerEnCours().stream()
+                        .anyMatch(e -> e.getNumeroAdherent().equals(numeroAdherent));
+            }
+
+            @Override
+            public boolean aUnRetard(String numeroAdherent) throws BibliothequeException {
+                return empruntService.listerEnRetard().stream()
+                        .anyMatch(e -> e.getNumeroAdherent().equals(numeroAdherent));
+            }
+
+            @Override
+            public int nombreEmpruntsEnCours(String numeroAdherent) throws BibliothequeException {
+                return (int) empruntService.listerEnCours().stream()
+                        .filter(e -> e.getNumeroAdherent().equals(numeroAdherent))
+                        .count();
+            }
+
+            @Override
+            public List<String> listerHistorique(String numeroAdherent) throws BibliothequeException {
+                return empruntService.historique(numeroAdherent, null, null, null).stream()
+                        .map(e -> "Livre " + e.getIsbnLivre()
+                                + " | Emprunté le " + e.getDateEmprunt()
+                                + " | Retour prévu : " + e.getDateRetourPrevue()
+                                + (e.estRendu() ? " | Rendu le " + e.getDateRetourReelle() : " | En cours"))
+                        .toList();
+            }
+        };
+
+        return new AdherentService(adherentDAO, verifier);
     }
 
     private void configurerColonnes() {
@@ -124,36 +173,38 @@ public class AdherentController {
             return;
         }
 
-        StringBuilder details = new StringBuilder();
-        details.append("Numéro : ").append(selection.getNumero()).append("\n")
-                .append("Nom : ").append(selection.getNom()).append("\n")
-                .append("Prénom : ").append(selection.getPrenom()).append("\n")
-                .append("E-mail : ").append(selection.getEmail()).append("\n")
-                .append("Téléphone : ").append(selection.getTelephone()).append("\n")
-                .append("Date d'inscription : ").append(selection.getDateInscription()).append("\n")
-                .append("Emprunts en cours : ").append(service.getNombreEmpruntsEnCours(selection.getNumero())).append("\n")
-                .append("En retard : ").append(service.aUnRetard(selection.getNumero()) ? "Oui" : "Non").append("\n\n")
-                .append("Historique des emprunts :\n");
+        executer(() -> {
+            StringBuilder details = new StringBuilder();
+            details.append("Numéro : ").append(selection.getNumero()).append("\n")
+                    .append("Nom : ").append(selection.getNom()).append("\n")
+                    .append("Prénom : ").append(selection.getPrenom()).append("\n")
+                    .append("E-mail : ").append(selection.getEmail()).append("\n")
+                    .append("Téléphone : ").append(selection.getTelephone()).append("\n")
+                    .append("Date d'inscription : ").append(selection.getDateInscription()).append("\n")
+                    .append("Emprunts en cours : ").append(service.getNombreEmpruntsEnCours(selection.getNumero())).append("\n")
+                    .append("En retard : ").append(service.aUnRetard(selection.getNumero()) ? "Oui" : "Non").append("\n\n")
+                    .append("Historique des emprunts :\n");
 
-        List<String> historique = service.getHistoriqueEmprunts(selection.getNumero());
-        if (historique.isEmpty()) {
-            details.append("- Aucun emprunt enregistré.");
-        } else {
-            for (String ligne : historique) {
-                details.append("- ").append(ligne).append("\n");
+            List<String> historique = service.getHistoriqueEmprunts(selection.getNumero());
+            if (historique.isEmpty()) {
+                details.append("- Aucun emprunt enregistré.");
+            } else {
+                for (String ligne : historique) {
+                    details.append("- ").append(ligne).append("\n");
+                }
             }
-        }
 
-        TextArea zone = new TextArea(details.toString());
-        zone.setEditable(false);
-        zone.setWrapText(true);
-        zone.setPrefSize(450, 260);
+            TextArea zone = new TextArea(details.toString());
+            zone.setEditable(false);
+            zone.setWrapText(true);
+            zone.setPrefSize(450, 260);
 
-        Alert fiche = new Alert(Alert.AlertType.INFORMATION);
-        fiche.setTitle("Fiche adhérent");
-        fiche.setHeaderText(selection.getPrenom() + " " + selection.getNom() + " (" + selection.getNumero() + ")");
-        fiche.getDialogPane().setContent(zone);
-        fiche.showAndWait();
+            Alert fiche = new Alert(Alert.AlertType.INFORMATION);
+            fiche.setTitle("Fiche adhérent");
+            fiche.setHeaderText(selection.getPrenom() + " " + selection.getNom() + " (" + selection.getNumero() + ")");
+            fiche.getDialogPane().setContent(zone);
+            fiche.showAndWait();
+        });
     }
 
     @FXML

@@ -1,23 +1,22 @@
 package com.bibliotheque.service;
 
+import com.bibliotheque.exception.BibliothequeException;
+
 import java.util.Collections;
 import java.util.List;
 
 /**
- * Interface de liaison avec le module Emprunts (EmpruntService.listerEnCours / listerEnRetard).
+ * Interface de liaison avec le module Emprunts.
  */
 public interface EmpruntVerifier {
 
-    boolean aDesEmpruntsEnCours(String numeroAdherent);
+    boolean aDesEmpruntsEnCours(String numeroAdherent) throws BibliothequeException;
 
-    boolean aUnRetard(String numeroAdherent);
+    boolean aUnRetard(String numeroAdherent) throws BibliothequeException;
 
-    int nombreEmpruntsEnCours(String numeroAdherent);
+    int nombreEmpruntsEnCours(String numeroAdherent) throws BibliothequeException;
 
-    /**
-     * Retourne les lignes d'historique des emprunts d'un adhérent (pour la fiche adhérent).
-     */
-    default List<String> listerHistorique(String numeroAdherent) {
+    default List<String> listerHistorique(String numeroAdherent) throws BibliothequeException {
         return Collections.emptyList();
     }
 
