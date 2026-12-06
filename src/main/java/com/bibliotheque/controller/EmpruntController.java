@@ -2,6 +2,7 @@ package com.bibliotheque.controller;
 
 import com.bibliotheque.dao.AdherentDAO;
 import com.bibliotheque.dao.EmpruntDAO;
+import com.bibliotheque.exception.AdherentException;
 import com.bibliotheque.exception.BibliothequeException;
 import com.bibliotheque.model.Adherent;
 import com.bibliotheque.model.Emprunt;
@@ -50,7 +51,10 @@ public class EmpruntController {
     @FXML
     public void initialize() {
         livreService = new LivreService();
-        adherentService = new AdherentService(new AdherentDAO());
+        try { 
+        	adherentService = new AdherentService(new AdherentDAO()); 
+        } catch (AdherentException e) { 
+        				throw new RuntimeException(e); }
         empruntService = new EmpruntService(new EmpruntDAO(), livreService, adherentService);
 
         cbAdherent.setConverter(new StringConverter<>() {

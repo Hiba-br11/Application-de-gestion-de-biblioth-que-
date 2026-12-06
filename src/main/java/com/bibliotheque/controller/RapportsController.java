@@ -2,6 +2,7 @@ package com.bibliotheque.controller;
 
 import com.bibliotheque.dao.EmpruntDAO;
 import com.bibliotheque.dao.AdherentDAO;
+import com.bibliotheque.exception.AdherentException;
 import com.bibliotheque.exception.BibliothequeException;
 import com.bibliotheque.service.AdherentService;
 import com.bibliotheque.service.EmpruntService;
@@ -34,7 +35,12 @@ public class RapportsController {
 
     public RapportsController() {
         ILivreService livres = new LivreService();
-        IAdherentService adherents = new AdherentService(new AdherentDAO());
+        IAdherentService adherents;
+        try {
+            adherents = new AdherentService(new AdherentDAO());
+        } catch (AdherentException e) {
+            throw new RuntimeException(e);
+        }
         EmpruntService emprunts = new EmpruntService(new EmpruntDAO(), livres, adherents);
         this.service = new RapportService(livres, emprunts);
     }
