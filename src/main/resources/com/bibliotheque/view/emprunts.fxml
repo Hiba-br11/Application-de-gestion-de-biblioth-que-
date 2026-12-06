@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<TabPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+         fx:controller="com.bibliotheque.controller.EmpruntController"
+         tabClosingPolicy="UNAVAILABLE">
+    <tabs>
+        <Tab text="Emprunts et retours">
+            <VBox spacing="10">
+                <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <Label text="Adhérent :"/>
+                    <ComboBox fx:id="cbAdherent" prefWidth="260"/>
+                    <Label text="Livre disponible :"/>
+                    <ComboBox fx:id="cbLivre" prefWidth="300"/>
+                    <Button fx:id="btnEmprunter" text="Emprunter" onAction="#onEmprunter"/>
+                </HBox>
+                <Label text="Emprunts en cours (retards surlignés en rouge)"/>
+                <TableView fx:id="tableEnCours" VBox.vgrow="ALWAYS"/>
+                <HBox spacing="10" alignment="CENTER_RIGHT">
+                    <Button fx:id="btnRetourner" text="Retourner" onAction="#onRetourner"/>
+                </HBox>
+            </VBox>
+        </Tab>
+        <Tab text="Historique">
+            <VBox spacing="10">
+                <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+                <HBox spacing="10" alignment="CENTER_LEFT">
+                    <TextField fx:id="tfFiltreAdherent" promptText="N° adhérent"/>
+                    <TextField fx:id="tfFiltreIsbn" promptText="ISBN"/>
+                    <DatePicker fx:id="dpDebut" promptText="Du"/>
+                    <DatePicker fx:id="dpFin" promptText="Au"/>
+                    <Button text="Filtrer" onAction="#onFiltrer"/>
+                    <Button text="Réinitialiser" onAction="#onReinitialiser"/>
+                </HBox>
+                <TableView fx:id="tableHistorique" VBox.vgrow="ALWAYS"/>
+            </VBox>
+        </Tab>
+    </tabs>
+</TabPane>
