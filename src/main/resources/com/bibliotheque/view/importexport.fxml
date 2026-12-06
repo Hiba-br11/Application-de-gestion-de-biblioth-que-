@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.TitledPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.bibliotheque.controller.ImportExportController"
+      spacing="12">
+    <padding><Insets top="24" right="24" bottom="24" left="24"/></padding>
+
+    <TitledPane text="Importer des livres (CSV)" collapsible="false" VBox.vgrow="ALWAYS">
+        <VBox spacing="10">
+            <Label text="Format attendu : isbn;titre;auteur;categorie;annee;exemplaires (UTF-8, séparateur ;)"
+                   style="-fx-text-fill: #555;"/>
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <Button text="Choisir un fichier..." onAction="#choisirFichier"/>
+                <Label fx:id="fichierChoisi" text="Aucun fichier choisi"/>
+            </HBox>
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <CheckBox fx:id="simulation" text="Vérifier seulement (ne rien ajouter)"/>
+                <Button fx:id="boutonImporter" text="Importer" onAction="#importer"
+                        style="-fx-font-weight: bold;"/>
+                <Button text="Télécharger un modèle CSV" onAction="#telechargerModele"/>
+            </HBox>
+            <Label fx:id="resumeImport" style="-fx-font-weight: bold;"/>
+            <TableView fx:id="tableErreurs" prefHeight="200" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colLigne" text="Ligne" prefWidth="70"/>
+                    <TableColumn fx:id="colMotif" text="Motif du refus" prefWidth="600"/>
+                </columns>
+            </TableView>
+            <Button fx:id="boutonRapport" text="Enregistrer le rapport d'erreurs..."
+                    onAction="#enregistrerRapport"/>
+        </VBox>
+    </TitledPane>
+
+    <TitledPane text="Exporter (CSV)" collapsible="false">
+        <VBox spacing="10">
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <Label text="Données :"/>
+                <ComboBox fx:id="typeExport" prefWidth="160"/>
+                <TextField fx:id="filtreExport" prefWidth="280"
+                           promptText="Filtre (optionnel) : titre, auteur, nom, ISBN"/>
+                <Button text="Exporter..." onAction="#exporter" style="-fx-font-weight: bold;"/>
+            </HBox>
+            <Label fx:id="compteExport" style="-fx-text-fill: #555;"/>
+        </VBox>
+    </TitledPane>
+</VBox>
