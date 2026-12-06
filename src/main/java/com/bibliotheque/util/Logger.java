@@ -22,6 +22,9 @@ public final class Logger {
     public static void erreur(String message, Throwable cause) {
         ecrire("ERREUR", message + (cause != null ? " : " + cause : ""));
     }
+    public static void erreur(String message) {
+        erreur(message, null);
+    }
 
     private static synchronized void ecrire(String niveau, String message) {
         String ligne = LocalDateTime.now().format(FORMAT)

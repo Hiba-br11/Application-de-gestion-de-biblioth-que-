@@ -15,7 +15,7 @@ import java.util.Optional;
 /**
  * Service contenant les règles métier du module Adhérents.
  */
-public class AdherentService {
+public class AdherentService implements IAdherentService{
 
     private final AdherentDAO dao;
     private final EmpruntVerifier empruntVerifier;
